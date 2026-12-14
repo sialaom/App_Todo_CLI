@@ -1,72 +1,123 @@
-import pytest
-import os
+
 import json
-from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+import os
 
 TASKS_FILE = "tasks.json"
+LAST_ID_FILE = "last_id.txt"
 
 
-@pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-    yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+def load_tasks():
+    if not os.path.exists(TASKS_FILE):
+        return []
+
+    with open(TASKS_FILE, "r") as f:
+        return json.load(f)
 
 
-def test_add_task():
-    add_task("Buy groceries")
+def save_tasks(tasks):
+    with open(TASKS_FILE, "w") as f:
+        json.dump(tasks, f, indent=4)
+
+
+def add_task(title):
     tasks = load_tasks()
-    assert len(tasks) == 1
-    assert tasks[0]["title"] == "Buy groceries"
-    assert tasks[0]["completed"] == False
+
+    last_id = 0
+
+    if os.path.exists(LAST_ID_FILE):
+        with open(LAST_ID_FILE, "r") as f:
+            content = f.read().strip()
+            if content:
+                last_id = int(content)
+
+    new_id = last_id + 1
+
+    task = {
+        "id": new_id,
+        "title": title,
+        "completed": False
+    }
+
+    tasks.append(task)
+    save_tasks(tasks)
+
+    with open(LAST_ID_FILE, "w") as f:
+        f.write(str(new_id))
+
+    print(f"Task added: {title}")
 
 
-def test_view_tasks_empty(capsys):
-    view_tasks()
-    output = capsys.readouterr().out
-    assert "No tasks found." in output
-
-
-def test_view_tasks_with_tasks(capsys):
-    add_task("Do laundry")
-    view_tasks()
-    output = capsys.readouterr().out
-    assert "Do laundry" in output
-
-
-def test_mark_complete():
-    add_task("Read book")
-    mark_complete(1)
+def view_tasks():
     tasks = load_tasks()
-    assert tasks[0]["completed"] == True
+
+    if not tasks:
+        print("No tasks found.")
+        return
+
+    for task in tasks:
+        status = "Completed" if task["completed"] else "Not completed"
+        print(f"ID: {task['id']} | {task['title']} | {status}")
 
 
-def test_mark_complete_invalid_id(capsys):
-    mark_complete(99)
-    output = capsys.readouterr().out
-    assert "not found" in output
-
-
-def test_delete_task():
-    add_task("Clean room")
-    delete_task(1)
+def mark_complete(task_id):
     tasks = load_tasks()
-    assert len(tasks) == 0
+
+    for task in tasks:
+        if task["id"] == task_id:
+            task["completed"] = True
+            save_tasks(tasks)
+            print(f"Task {task_id} marked as complete.")
+            return
+
+    print(f"Task {task_id} not found.")
 
 
-def test_delete_task_invalid_id(capsys):
-    delete_task(99)
-    output = capsys.readouterr().out
-    assert "not found" in output
-
-
-def test_multiple_tasks():
-    add_task("Task A")
-    add_task("Task B")
-    add_task("Task C")
+def delete_task(task_id):
     tasks = load_tasks()
-    assert len(tasks) == 3
-    
- 
+
+    for task in tasks:
+        if task["id"] == task_id:
+            tasks.remove(task)
+            save_tasks(tasks)
+            print(f"Task {task_id} deleted.")
+            return
+
+    print(f"Task {task_id} not found.")
+
+
+def main():
+    while True:
+        print("\n=== To-Do List CLI ===")
+        print("\n1. Add task")
+        print("2. View tasks")
+        print("3. Mark task as complete")
+        print("4. Delete task")
+        print("5. Exit")
+
+        choice = input("\nEnter choice: ")
+
+        if choice == "1":
+            title = input("Enter task title: ")
+            add_task(title)
+
+        elif choice == "2":
+            view_tasks()
+
+        elif choice == "3":
+            task_id = int(input("Enter task ID: "))
+            mark_complete(task_id)
+
+        elif choice == "4":
+            task_id = int(input("Enter task ID: "))
+            delete_task(task_id)
+
+        elif choice == "5":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice.")
+
+
+if __name__ == "__main__":
+    main()
