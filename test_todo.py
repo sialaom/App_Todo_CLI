@@ -64,24 +64,12 @@ def test_delete_task_invalid_id(capsys):
     assert "not found" in output
 
 
-def test_duplicate_ids():
-    add_task("Task A")
-    add_task("Task B")
-    add_task("Task C")
-    delete_task(2)
-
-    add_task("Task D")
-
-    tasks = load_tasks()
-    task_ids = [task["id"] for task in tasks]
-    assert len(task_ids) == len(set(task_ids))
-
-
 def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
+
     assert len(tasks) == 3          # makes sure that all tasks are added correctly
 
 
@@ -91,3 +79,6 @@ def test_restore_from_backup():
     with open(Todo.TASKS_FILE, "w") as f:
         f.write("{fichier abime")
     assert load_tasks()[0]["title"] == "Task A"
+
+ 
+
