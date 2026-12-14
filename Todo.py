@@ -46,7 +46,6 @@ def add_task(title):
         f.write(str(new_id))
 
     print(f"Task added: {title}")
-    return task
 
 
 def view_tasks():
@@ -62,75 +61,65 @@ def view_tasks():
         status = "[x]" if task["completed"] else "[ ]"
         print(f"{task['id']}. {status} {task['title']}")
 
-    print()
-
 
 def mark_complete(task_id):
     tasks = load_tasks()
 
     for task in tasks:
         if task["id"] == task_id:
+            task["completed"] = True
+            save_tasks(tasks)
+            print(f"Task {task_id} marked as complete.")
+            return
 
     print(f"Task {task_id} not found.")
 
+
 def delete_task(task_id):
     tasks = load_tasks()
+
+    new_tasks = [task for task in tasks if task["id"] != task_id]
+
     if len(new_tasks) == len(tasks):
         print(f"Task {task_id} not found.")
         return
+
     save_tasks(new_tasks)
     print(f"Task {task_id} deleted.")
 
 
 def main():
-    print("=== To-Do List CLI ===")
-
     while True:
-        print("\n1. Add task")
+        print("\n--- TODO LIST ---")
+        print("1. Add task")
         print("2. View tasks")
         print("3. Mark task as complete")
         print("4. Delete task")
         print("5. Exit")
 
-        choice = input("\nEnter choice: ").strip()
+        choice = input("Choose an option: ")
 
         if choice == "1":
-            title = input("Enter task title: ").strip()
-            if title:
-                add_task(title)
+            title = input("Enter task title: ")
+            add_task(title)
 
         elif choice == "2":
             view_tasks()
 
         elif choice == "3":
-            view_tasks()
-            try:
-                task_id = int(input("Enter task ID to mark complete: "))
-                mark_complete(task_id)
-            except ValueError:
-                print("Please enter a valid number.")
+            task_id = int(input("Enter task ID: "))
+            mark_complete(task_id)
 
         elif choice == "4":
-            view_tasks()
-            try:
-                task_id = int(input("Enter task ID to delete: "))
-                delete_task(task_id)
-            except ValueError:
-                print("Please enter a valid number.")
+            task_id = int(input("Enter task ID: "))
+            delete_task(task_id)
 
         elif choice == "5":
-            print("Goodbye!")
             break
 
         else:
-            print("Invalid choice. Try again.")
+            print("Invalid choice.")
 
 
 if __name__ == "__main__":
     main()
-
-
-    new_tasks = [task for task in tasks if task["id"] != task_id]
-
-            return
-            task["completed"] = True
