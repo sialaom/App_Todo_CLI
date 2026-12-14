@@ -219,7 +219,7 @@ class TodoApp:
 
     def refresh_tasks(self):
         colors = THEMES[self.theme]
-        everything = Todo.load_tasks()
+        everything = sorted(Todo.load_tasks(), key=lambda task: task["completed"])
         query = self.search_var.get().strip().casefold()
 
         # self.tasks holds only the visible tasks, so selection stays correct
