@@ -18,14 +18,18 @@ def save_tasks(tasks):
 
 def add_task(title):
     tasks = load_tasks()
+
+    new_id = max((task["id"] for task in tasks), default=0) + 1
+
     task = {
-        "id": len(tasks) + 1,
+        "id": new_id,
         "title": title,
         "completed": False
     }
+
     tasks.append(task)
     save_tasks(tasks)
-    print(f"Task added: {title}")
+    print(f"Task added: {title}"))
 
 
 def view_tasks():
