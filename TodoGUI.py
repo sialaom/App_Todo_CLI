@@ -63,7 +63,7 @@ class TodoApp:
         self.entry.focus_set()
 
     def refresh_tasks(self):
-        self.tasks = Todo.load_tasks()
+        self.tasks = sorted(Todo.load_tasks(), key=lambda task: task["completed"])
         self.task_list.delete(0, self.tk.END)
 
         for task in self.tasks:
