@@ -4,9 +4,9 @@ name: Python Tests
 # Déclencher les tests à chaque push sur GitHub
 on:
   push:
-    branches: [main]
+    branches: [appmodif]
   pull_request:
-    branches: [main]
+    branches: [appmodif]
 
 jobs:
   test:
