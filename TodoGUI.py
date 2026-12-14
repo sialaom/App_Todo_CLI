@@ -1,3 +1,5 @@
+from tkinter import ttk
+
 import Todo
 
 
@@ -18,9 +20,12 @@ class TodoApp:
         frame = ttk.Frame(root, padding=16)
         frame.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(frame, text="To-Do List", font=("TkDefaultFont", 16, "bold")).pack(
-            anchor=tk.W, pady=(0, 12)
-        )
+        ttk.Label(
+            frame,
+            text="To-Do List",
+            font=("TkDefaultFont", 16, "bold"),
+            foreground="#2563eb",                      # couleur bleue
+        ).pack(anchor=tk.CENTER, pady=(0, 12))         # titre centré
 
         entry_frame = ttk.Frame(frame)
         entry_frame.pack(fill=tk.X, pady=(0, 10))
