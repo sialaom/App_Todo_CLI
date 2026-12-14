@@ -1,5 +1,7 @@
+
 # Runtime data
 tasks.json
+last_id.txt
 
 # Python cache
 __pycache__/
