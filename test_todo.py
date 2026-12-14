@@ -7,13 +7,8 @@ TASKS_FILE = "tasks.json"
 
 
 @pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-    yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-
+def clean_tasks(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 def test_add_task():
     add_task("Buy groceries")
