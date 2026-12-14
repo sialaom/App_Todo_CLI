@@ -19,7 +19,7 @@ def save_tasks(tasks):
 def add_task(title):
     tasks = load_tasks()
     task = {
-        "id": len(tasks) + 1,
+        "id": max((t["id"] for t in tasks), default=0) + 1,
         "title": title,
         "completed": False
     }
