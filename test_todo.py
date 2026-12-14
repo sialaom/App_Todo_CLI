@@ -6,14 +6,19 @@ from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, s
 TASKS_FILE = "tasks.json"
 
 
-@pytest.fixture(autouse=True)
+"""@pytest.fixture(autouse=True)
 def clean_tasks():
     if os.path.exists(TASKS_FILE):
         os.remove(TASKS_FILE)
     yield
     if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+        os.remove(TASKS_FILE)"""
 
+@pytest.fixture(autouse=True)
+def clean_tasks():
+    if os.path.exists(TASKS_FILE):
+        os.remove(TASKS_FILE)
+    yield
 
 def test_add_task():
     add_task("Buy groceries")
