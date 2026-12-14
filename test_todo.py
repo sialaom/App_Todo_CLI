@@ -68,4 +68,23 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
     assert len(tasks) == 3
+
+
+def test_add_task_after_delete_keeps_unique_ids():
+    # Regression: IDs must stay unique even after deletions.
+    add_task("Task A")      # id = 1
+    add_task("Task B")      # id = 2
+    delete_task(1)          # reste: [Task B (id=2)]
+    add_task("Task C")      # doit recevoir id = 3 (pas 2)
+    tasks = load_tasks()
+    ids = [t["id"] for t in tasks]
+    assert len(ids) == len(set(ids)), f"IDs en double détectés : {ids}"
+    assert len(tasks) == 2
+    assert {t["title"] for t in tasks} == {"Task B", "Task C"}
+
+    # Supprimer un ID ne doit enlever qu'une seule tâche
+    delete_task(2)
+    tasks = load_tasks()
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Task C"
  
