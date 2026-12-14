@@ -68,4 +68,33 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
     assert len(tasks) == 3
+
+def test_add_task_after_deleting_one():
+    # Ajouter 3 tâches
+    add_task("Task 1")
+    add_task("Task 2")
+    add_task("Task 3")
+
+    # Supprimer la deuxième tâche
+    delete_task(2)
+
+    # Ajouter une quatrième tâche
+    add_task("Task 4")
+
+    tasks = load_tasks()
+
+    # Vérifier le nombre de tâches
+    assert len(tasks) == 3
+
+    # Vérifier que les IDs sont uniques
+    ids = [task["id"] for task in tasks]
+    assert len(ids) == len(set(ids))
+
+    # Vérifier les IDs attendus
+    assert ids == [1, 3, 4]
+
+    # Vérifier les titres
+    assert [task["title"] for task in tasks] == [
+        "Task 1", "Task 3", "Task 4"
+    ]
  
