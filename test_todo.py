@@ -1,18 +1,11 @@
 import pytest
-import os
-import json
+import Todo
 from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
 
-TASKS_FILE = "tasks.json"
-
-
 @pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-    yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+def isolated_tasks(tmp_path, monkeypatch):
+    # Les tests utilisent un fichier temporaire : vos vraies données sont intactes
+    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
 
 
 def test_add_task():
@@ -62,32 +55,30 @@ def test_delete_task_invalid_id(capsys):
     assert "not found" in output
 
 
+def test_duplicate_ids():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    delete_task(2)
+
+    add_task("Task D")
+
+    tasks = load_tasks()
+    task_ids = [task["id"] for task in tasks]
+    assert len(task_ids) == len(set(task_ids))
+
+
 def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
-    assert len(tasks) == 3
-
-def test_unique_ids_after_deletion():
-    add_task(Task A)
-    add_task(Task B)
-    add_task(Task C)
-
-    delete_task(2)
-
-    add_task(Task D)
-
-    tasks = load_tasks()
-
-    ids = [task[id] for task in tasks]
+    assert len(tasks) == 3          # makes sure that all tasks are added correctly
 
 
-def test_ids_stay_unique_after_delete():
-    from Todo import add_task, delete_task, load_tasks
-    add_task("A")
-    add_task("B")
-    delete_task(1)
-    add_task("C")
-    ids = [task["id"] for task in load_tasks()]
-    assert len(ids) == len(set(ids))
+def test_restore_from_backup():
+    add_task("Task A")
+    add_task("Task B")          # la sauvegarde contient Task A
+    with open(Todo.TASKS_FILE, "w") as f:
+        f.write("{fichier abime")
+    assert load_tasks()[0]["title"] == "Task A"
