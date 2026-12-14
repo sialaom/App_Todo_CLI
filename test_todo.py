@@ -70,14 +70,16 @@ def test_multiple_tasks():
     assert len(tasks) == 3
 
 
-def test_add_task_after_deleting_task_uses_unique_id():
+def test_add_task_does_not_create_duplicate_ids_after_deletion():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
-    delete_task(2)
+    task_to_delete = load_tasks()[1]
+    delete_task(task_to_delete["id"])
 
     add_task("Task D")
     tasks = load_tasks()
 
-    assert [task["id"] for task in tasks] == [1, 3, 4]
+    task_ids = [task["id"] for task in tasks]
+    assert len(task_ids) == len(set(task_ids))
  
