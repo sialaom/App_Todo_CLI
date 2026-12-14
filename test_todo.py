@@ -68,4 +68,5 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
     assert len(tasks) == 3
+    
  
