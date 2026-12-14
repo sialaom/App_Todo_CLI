@@ -77,3 +77,11 @@ def test_ids_stay_unique_after_delete():
     add_task("C")
     ids = [task["id"] for task in load_tasks()]
     assert len(ids) == len(set(ids))
+def test_ids_stay_unique_after_delete():
+    from Todo import add_task, delete_task, load_tasks
+    add_task("A")
+    add_task("B")
+    delete_task(1)
+    add_task("C")
+    ids = [task["id"] for task in load_tasks()]
+    assert len(ids) == len(set(ids))
