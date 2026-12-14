@@ -1,3 +1,4 @@
+import Todo
 import pytest
 import os
 import json
@@ -7,12 +8,10 @@ TASKS_FILE = "tasks.json"
 
 
 @pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+def clean_tasks(tmp_path, monkeypatch):
+    # Les tests utilisent un fichier temporaire, jamais le vrai tasks.json
+    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
     yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
 
 
 def test_add_task():
