@@ -1,19 +1,45 @@
 import json
 import os
+import shutil
 
-TASKS_FILE = "tasks.json"
+# Toujours à côté de Todo.py, quel que soit le dossier de lancement
+TASKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tasks.json")
+
+
+def _read_json(path):
+    """Retourne les tâches, ou None si le fichier est absent ou illisible."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return None
 
 
 def load_tasks():
-    if not os.path.exists(TASKS_FILE):
-        return []
-    with open(TASKS_FILE, "r") as f:
-        return json.load(f)
+    tasks = _read_json(TASKS_FILE)
+    if tasks is not None:
+        return tasks
+    backup = _read_json(TASKS_FILE + ".bak")
+    if backup is not None:
+        print("Fichier principal absent ou abîmé : sauvegarde utilisée.")
+        return backup
+    if os.path.exists(TASKS_FILE):
+        # Ne jamais repartir d'une liste vide : cela écraserait les données
+        raise RuntimeError(f"Fichier illisible : {TASKS_FILE}")
+    return []
 
 
 def save_tasks(tasks):
-    with open(TASKS_FILE, "w") as f:
+    # 1. Copier la version actuelle (seulement si elle est valide)
+    if _read_json(TASKS_FILE) is not None:
+        shutil.copy2(TASKS_FILE, TASKS_FILE + ".bak")
+    # 2. Écrire dans un fichier temporaire, puis remplacer d'un seul coup
+    tmp = TASKS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(tasks, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, TASKS_FILE)
 
 
 def add_task(title):
