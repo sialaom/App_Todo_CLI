@@ -1,10 +1,8 @@
-from tkinter import ttk
-
 import Todo
 
 
 class TodoApp:
-    # Taille de fenêtre de référence (échelle = 1)
+    # Reference window size (scale = 1)
     BASE_WIDTH = 520
     BASE_HEIGHT = 440
 
@@ -22,7 +20,7 @@ class TodoApp:
         root.geometry(f"{self.BASE_WIDTH}x{self.BASE_HEIGHT}")
         root.minsize(400, 320)
 
-        # Polices partagées : les modifier met à jour tous les widgets
+        # Shared fonts: changing them updates all widgets
         family = tkfont.nametofont("TkDefaultFont").actual("family")
         self.text_font = tkfont.Font(root=root, family=family, size=11)
         self.title_font = tkfont.Font(root=root, family=family, size=18, weight="bold")
@@ -34,15 +32,15 @@ class TodoApp:
         frame = ttk.Frame(root, padding=16)
         frame.pack(fill=tk.BOTH, expand=True)
         frame.columnconfigure(0, weight=1)
-        frame.rowconfigure(2, weight=1)  # seule la liste absorbe la hauteur
+        frame.rowconfigure(2, weight=1)  # only the list absorbs extra height
         self.frame = frame
 
         ttk.Label(
             frame,
             text="To-Do List",
-            font=("TkDefaultFont", 16, "bold"),
-            foreground="#2563eb",                      # couleur bleue
-        ).pack(anchor=tk.CENTER, pady=(0, 12))         # titre centré
+            font=self.title_font,
+            foreground="#2563eb",  # blue
+        ).grid(row=0, column=0, pady=(0, 12))  # centered by default
 
         entry_frame = ttk.Frame(frame)
         entry_frame.grid(row=1, column=0, sticky=tk.EW, pady=(0, 10))
@@ -93,7 +91,7 @@ class TodoApp:
         self.entry.focus_set()
 
     def _on_resize(self, event):
-        # <Configure> est aussi émis par les widgets enfants : on les ignore
+        # <Configure> is also emitted by child widgets: ignore them
         if event.widget is not self.root:
             return
 
@@ -134,9 +132,7 @@ class TodoApp:
     def _selected_task(self):
         selection = self.task_list.curselection()
         if not selection:
-            self.messagebox.showwarning(
-                "No task selected", "Select a task first."
-            )
+            self.messagebox.showwarning("No task selected", "Select a task first.")
             return None
 
         index = selection[0]
