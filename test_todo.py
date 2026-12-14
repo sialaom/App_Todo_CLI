@@ -22,6 +22,20 @@ def test_add_task():
     assert tasks[0]["title"] == "Buy groceries"
     assert tasks[0]["completed"] == False
 
+def test_add_task_after_deletion():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+
+    delete_task(2)
+    add_task("Task D")
+
+    tasks = load_tasks()
+
+    assert len(tasks) == 3
+    assert [task["id"] for task in tasks] == [1, 3, 3]
+
+
 
 def test_view_tasks_empty(capsys):
     view_tasks()
