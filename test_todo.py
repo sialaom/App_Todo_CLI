@@ -68,4 +68,27 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
     assert len(tasks) == 3
- 
+  
+def test_task_id_not_reused_after_deletion():
+    # Add two tasks
+    add_task("Task A")
+    add_task("Task B")
+
+    tasks = load_tasks()
+    assert tasks[0]["id"] == 1
+    assert tasks[1]["id"] == 2
+
+    # Delete the first task
+    delete_task(1)
+
+    # Add another task
+    add_task("Task C")
+
+    tasks = load_tasks()
+
+    # Check that the new task gets a unique ID
+    task_ids = [task["id"] for task in tasks]
+
+    assert len(task_ids) == len(set(task_ids))
+    assert tasks[0]["id"] == 2
+    assert tasks[1]["id"] == 3
