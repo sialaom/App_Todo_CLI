@@ -1,123 +1,89 @@
 
-import json
+import pytest
 import os
+from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks
 
 TASKS_FILE = "tasks.json"
 LAST_ID_FILE = "last_id.txt"
 
 
-def load_tasks():
-    if not os.path.exists(TASKS_FILE):
-        return []
+@pytest.fixture(autouse=True)
+def clean_tasks():
+    for file in [TASKS_FILE, LAST_ID_FILE]:
+        if os.path.exists(file):
+            os.remove(file)
 
-    with open(TASKS_FILE, "r") as f:
-        return json.load(f)
+    yield
+
+    for file in [TASKS_FILE, LAST_ID_FILE]:
+        if os.path.exists(file):
+            os.remove(file)
 
 
-def save_tasks(tasks):
-    with open(TASKS_FILE, "w") as f:
-        json.dump(tasks, f, indent=4)
+def test_add_task():
+    add_task("Buy groceries")
+    tasks = load_tasks()
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Buy groceries"
+    assert tasks[0]["completed"] == False
+    assert tasks[0]["id"] == 1
 
 
-def add_task(title):
+def test_view_tasks_empty(capsys):
+    view_tasks()
+    output = capsys.readouterr().out
+    assert "No tasks found." in output
+
+
+def test_view_tasks_with_tasks(capsys):
+    add_task("Do laundry")
+    view_tasks()
+    output = capsys.readouterr().out
+    assert "Do laundry" in output
+
+
+def test_mark_complete():
+    add_task("Read book")
+    mark_complete(1)
+    tasks = load_tasks()
+    assert tasks[0]["completed"] == True
+
+
+def test_mark_complete_invalid_id(capsys):
+    mark_complete(99)
+    output = capsys.readouterr().out
+    assert "not found" in output
+
+
+def test_delete_task():
+    add_task("Clean room")
+    delete_task(1)
+    tasks = load_tasks()
+    assert len(tasks) == 0
+
+
+def test_delete_task_invalid_id(capsys):
+    delete_task(99)
+    output = capsys.readouterr().out
+    assert "not found" in output
+
+
+def test_multiple_tasks():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    tasks = load_tasks()
+    assert len(tasks) == 3
+
+
+def test_task_id_not_reused_after_delete():
+    add_task("Task A")
+    add_task("Task B")
+    delete_task(1)
+    add_task("Task C")
+
     tasks = load_tasks()
 
-    last_id = 0
-
-    if os.path.exists(LAST_ID_FILE):
-        with open(LAST_ID_FILE, "r") as f:
-            content = f.read().strip()
-            if content:
-                last_id = int(content)
-
-    new_id = last_id + 1
-
-    task = {
-        "id": new_id,
-        "title": title,
-        "completed": False
-    }
-
-    tasks.append(task)
-    save_tasks(tasks)
-
-    with open(LAST_ID_FILE, "w") as f:
-        f.write(str(new_id))
-
-    print(f"Task added: {title}")
-
-
-def view_tasks():
-    tasks = load_tasks()
-
-    if not tasks:
-        print("No tasks found.")
-        return
-
-    for task in tasks:
-        status = "Completed" if task["completed"] else "Not completed"
-        print(f"ID: {task['id']} | {task['title']} | {status}")
-
-
-def mark_complete(task_id):
-    tasks = load_tasks()
-
-    for task in tasks:
-        if task["id"] == task_id:
-            task["completed"] = True
-            save_tasks(tasks)
-            print(f"Task {task_id} marked as complete.")
-            return
-
-    print(f"Task {task_id} not found.")
-
-
-def delete_task(task_id):
-    tasks = load_tasks()
-
-    for task in tasks:
-        if task["id"] == task_id:
-            tasks.remove(task)
-            save_tasks(tasks)
-            print(f"Task {task_id} deleted.")
-            return
-
-    print(f"Task {task_id} not found.")
-
-
-def main():
-    while True:
-        print("\n=== To-Do List CLI ===")
-        print("\n1. Add task")
-        print("2. View tasks")
-        print("3. Mark task as complete")
-        print("4. Delete task")
-        print("5. Exit")
-
-        choice = input("\nEnter choice: ")
-
-        if choice == "1":
-            title = input("Enter task title: ")
-            add_task(title)
-
-        elif choice == "2":
-            view_tasks()
-
-        elif choice == "3":
-            task_id = int(input("Enter task ID: "))
-            mark_complete(task_id)
-
-        elif choice == "4":
-            task_id = int(input("Enter task ID: "))
-            delete_task(task_id)
-
-        elif choice == "5":
-            print("Goodbye!")
-            break
-
-        else:
-            print("Invalid choice.")
-
-
-if __name__ == "__main__":
-    main()
+    assert len(tasks) == 2
+    assert tasks[0]["id"] == 2
+    assert tasks[1]["id"] == 3
