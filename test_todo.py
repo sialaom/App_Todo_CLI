@@ -68,4 +68,38 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
     assert len(tasks) == 3
- 
+
+
+def test_delete_middle_task_keeps_correct_tasks():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    delete_task(2)
+    tasks = load_tasks()
+    assert len(tasks) == 2
+    assert [t["title"] for t in tasks] == ["Task A", "Task C"]
+    assert [t["id"] for t in tasks] == [1, 3]
+
+
+def test_ids_unique_after_delete():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    delete_task(2)
+    add_task("Task D")
+    tasks = load_tasks()
+    ids = [t["id"] for t in tasks]
+    assert len(ids) == len(set(ids)), f"IDs dupliqués : {ids}"
+    assert ids == [1, 3, 4]
+
+
+def test_mark_complete_after_delete():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    delete_task(2)
+    add_task("Task D")
+    mark_complete(4)
+    tasks = load_tasks()
+    completed = [t["title"] for t in tasks if t["completed"]]
+    assert completed == ["Task D"]
