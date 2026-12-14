@@ -8,11 +8,11 @@ TASKS_FILE = "tasks.json"
 
 @pytest.fixture(autouse=True)
 def clean_tasks():
+    # Nettoyage AVANT chaque test pour garantir l'isolation
     if os.path.exists(TASKS_FILE):
         os.remove(TASKS_FILE)
     yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+    # tasks.json est conservé après pytest (plus de suppression post-test)
 
 
 def test_add_task():
