@@ -18,9 +18,13 @@ class TodoApp:
         frame = ttk.Frame(root, padding=16)
         frame.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(frame, text="To-Do List", font=("TkDefaultFont", 16, "bold")).pack(
-            anchor=tk.W, pady=(0, 12)
-        )
+        ttk.Label(
+            frame,
+            text="To-Do List",
+            font=("TkDefaultFont", 20, "bold"),
+            foreground="#2563eb",
+            anchor=tk.CENTER,
+        ).pack(fill=tk.X, pady=(0, 12))
 
         entry_frame = ttk.Frame(frame)
         entry_frame.pack(fill=tk.X, pady=(0, 10))
