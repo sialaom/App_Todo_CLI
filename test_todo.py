@@ -5,15 +5,9 @@ from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, s
 
 TASKS_FILE = "tasks.json"
 
-
 @pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-    yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-
+def dossier_temporaire(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # chaque test s'exécute dans un dossier vide
 
 def test_add_task():
     add_task("Buy groceries")
