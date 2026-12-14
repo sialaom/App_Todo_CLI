@@ -1,11 +1,10 @@
-
 name: Python Automated Tests
 
 on:
   push:
-    branches: [ "**" ]
+    branches: ["**"]
   pull_request:
-    branches: [ "**" ]
+    branches: ["**"]
 
 jobs:
   test:
@@ -25,7 +24,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
 
+      - name: Install Tkinter and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk xvfb
+
       - name: Run automated tests
         run: |
-          python -m pytest -v
-
+          xvfb-run python -m pytest -v
