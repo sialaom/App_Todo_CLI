@@ -2,17 +2,15 @@ import pytest
 import os
 import json
 from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+import Todo
 
 TASKS_FILE = "tasks.json"
 
 
+
 @pytest.fixture(autouse=True)
-def clean_tasks():
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
-    yield
-    if os.path.exists(TASKS_FILE):
-        os.remove(TASKS_FILE)
+def clean_tasks(tmp_path, monkeypatch):
+    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
 
 
 def test_add_task():
