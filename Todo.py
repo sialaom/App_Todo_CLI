@@ -32,7 +32,11 @@ def add_task(title):
     new_id = last_id + 1
 
     task = {
+test
         "id": new_id,
+
+        "id": max((t["id"] for t in tasks), default=0) + 1,
+ main
         "title": title,
         "completed": False
     }

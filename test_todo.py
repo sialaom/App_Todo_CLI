@@ -76,6 +76,7 @@ def test_multiple_tasks():
     assert len(tasks) == 3
 
 
+test
 def test_task_id_not_reused_after_delete():
     add_task("Task A")
     add_task("Task B")
@@ -87,3 +88,5 @@ def test_task_id_not_reused_after_delete():
     assert len(tasks) == 2
     assert tasks[0]["id"] == 2
     assert tasks[1]["id"] == 3
+
+ main
