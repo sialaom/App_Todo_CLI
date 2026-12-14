@@ -39,10 +39,13 @@ def make_app():
     app.tk = SimpleNamespace(END="end")
     app.entry = FakeEntry()
     app.task_list = FakeListbox()
+    app.task_list.itemconfig = Mock()
     app.status_label = SimpleNamespace(config=Mock())
     app.messagebox = SimpleNamespace(
         showwarning=Mock(), askyesno=Mock(return_value=True)
     )
+    app.search_var = SimpleNamespace(get=lambda: "")
+    app.filter = "all"
     app.tasks = []
     return app
 
@@ -97,7 +100,7 @@ def test_refresh_tasks_displays_saved_tasks(monkeypatch):
     app.refresh_tasks()
 
     assert app.task_list.items == ["2. [x] Call Sam"]
-    app.status_label.config.assert_called_once_with(text="1 task(s)")
+    app.status_label.config.assert_called_once_with(text="1 task(s), 1 completed")
 
 
 def test_delete_selected_task_requires_confirmation(monkeypatch):
