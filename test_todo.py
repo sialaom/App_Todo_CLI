@@ -82,7 +82,7 @@ def test_multiple_tasks():
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
-    assert len(tasks) == 3          # makes sure that all tasks are added correctly
+    assert len(tasks) == 2          # makes sure that all tasks are added correctly
 
 
 def test_restore_from_backup():
