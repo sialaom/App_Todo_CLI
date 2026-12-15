@@ -114,5 +114,4 @@ def test_id_persists_after_restart():
     tasks = Todo.load_tasks()
 
     assert tasks[1]["id"] == 12
-def test_erreur():
-    assert 1 == 2
+
