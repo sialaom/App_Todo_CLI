@@ -69,7 +69,7 @@ def test_duplicate_ids():
     assert len(task_ids) == len(set(task_ids))
 
 
-def test_multiple_tasks:
+def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
