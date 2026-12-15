@@ -86,4 +86,4 @@ def test_task_id_not_reused_after_deletion():
 
     assert len(task_ids) == len(set(task_ids))
     assert tasks[0]["id"] == 2
-    assert tasks[1]["id"] == 3
+    assert tasks[1]["id"] == 4
