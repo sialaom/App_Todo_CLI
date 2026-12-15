@@ -114,3 +114,5 @@ def test_id_persists_after_restart():
     tasks = Todo.load_tasks()
 
     assert tasks[1]["id"] == 12
+def test_erreur_volontaire():
+    assert 1 + 1 == 3, "Erreur volontaire pour tester les rapports Jenkins"
