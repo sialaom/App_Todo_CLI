@@ -80,12 +80,17 @@ def test_restore_from_backup():
         f.write("{fichier abime")
     assert load_tasks()[0]["title"] == "Task A"
 
+
 def test_invalid_choice_message(monkeypatch, capsys):
-    monkeypatch.setattr("builtins.input", lambda _: "8")
+    inputs = iter(["8", "5"])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
     Todo.main()
 
     output = capsys.readouterr().out
 
     assert "Choix invalide : choisissez un nombre entre 1 et 5" in output
+    assert "Goodbye!" in output
+
 
