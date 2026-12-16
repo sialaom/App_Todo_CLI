@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from flask import app
+
 import TodoGUI
 
 
@@ -39,7 +41,7 @@ def make_app():
     app.tk = SimpleNamespace(END="end")
     app.entry = FakeEntry()
     app.task_list = FakeListbox()
-    app.status_label = SimpleNamespace(config=Mock())
+    app.count_label = SimpleNamespace(config=Mock())
     app.messagebox = SimpleNamespace(
         showwarning=Mock(), askyesno=Mock(return_value=True)
     )
@@ -97,8 +99,7 @@ def test_refresh_tasks_displays_saved_tasks(monkeypatch):
     app.refresh_tasks()
 
     assert app.task_list.items == ["2. [x] Call Sam"]
-    app.status_label.config.assert_called_once_with(text="1 task(s)")
-
+    app.count_label.config.assert_called_once_with(text="Nombre de tâches : 1")
 
 def test_delete_selected_task_requires_confirmation(monkeypatch):
     app = make_app()

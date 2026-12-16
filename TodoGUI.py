@@ -1,6 +1,5 @@
 import Todo
 
-
 class TodoApp:
     def __init__(self, root):
         import tkinter as tk
@@ -66,7 +65,6 @@ class TodoApp:
 
         self.status_label = ttk.Label(frame, anchor=tk.W)
         self.status_label.pack(fill=tk.X, pady=(8, 0))
-
         self.refresh_tasks()
         self.entry.focus_set()
 
