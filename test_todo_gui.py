@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import TodoGUI
 
 def test_cli_runs_when_executed_directly():
     script = Path(__file__).with_name("Todo.py")
+
     result = subprocess.run(
         [sys.executable, str(script)],
         input="5\n",
@@ -54,22 +56,30 @@ class FakeListbox:
 
 def make_app():
     app = TodoGUI.TodoApp.__new__(TodoGUI.TodoApp)
+
     app.tk = SimpleNamespace(END="end")
     app.entry = FakeEntry()
     app.task_list = FakeListbox()
     app.status_label = SimpleNamespace(config=Mock())
+
     app.messagebox = SimpleNamespace(
-        showwarning=Mock(), askyesno=Mock(return_value=True)
+        showwarning=Mock(),
+        showinfo=Mock(),
+        askyesno=Mock(return_value=True),
     )
+
     app.tasks = []
+
     return app
 
 
 def test_add_task_uses_existing_task_functions(monkeypatch):
     app = make_app()
     app.entry.value = "  Read a book  "
+
     refresh = Mock()
     app.refresh_tasks = refresh
+
     add_task = Mock()
     monkeypatch.setattr(TodoGUI.Todo, "add_task", add_task)
 
@@ -78,6 +88,12 @@ def test_add_task_uses_existing_task_functions(monkeypatch):
     add_task.assert_called_once_with("Read a book")
     assert app.entry.value == ""
     refresh.assert_called_once_with()
+
+    app.messagebox.showinfo.assert_called_once_with(
+        "Success",
+        "Tâche ajoutée avec succès !\n"
+        "Vous pouvez ajouter une autre tâche."
+    )
 
 
 def test_add_task_rejects_empty_title():
@@ -91,12 +107,20 @@ def test_add_task_rejects_empty_title():
 
 def test_complete_selected_task_uses_selected_task_id(monkeypatch):
     app = make_app()
-    app.tasks = [{"id": 8, "title": "Read a book", "completed": False}]
+
+    app.tasks = [
+        {"id": 8, "title": "Read a book", "completed": False}
+    ]
+
     app.task_list.selection = (0,)
+
     refresh = Mock()
     app.refresh_tasks = refresh
+
     mark_complete = Mock()
-    monkeypatch.setattr(TodoGUI.Todo, "mark_complete", mark_complete)
+    monkeypatch.setattr(
+        TodoGUI.Todo, "mark_complete", mark_complete
+    )
 
     app.complete_selected_task()
 
@@ -106,25 +130,38 @@ def test_complete_selected_task_uses_selected_task_id(monkeypatch):
 
 def test_refresh_tasks_displays_saved_tasks(monkeypatch):
     app = make_app()
+
     monkeypatch.setattr(
         TodoGUI.Todo,
         "load_tasks",
-        lambda: [{"id": 2, "title": "Call Sam", "completed": True}],
+        lambda: [
+            {"id": 2, "title": "Call Sam", "completed": True}
+        ],
     )
 
     app.refresh_tasks()
 
     assert app.task_list.items == ["2. [x] Call Sam"]
-    app.status_label.config.assert_called_once_with(text="1 task(s)")
+
+    app.status_label.config.assert_called_once_with(
+        text="1 task(s)"
+    )
 
 
 def test_delete_selected_task_requires_confirmation(monkeypatch):
     app = make_app()
-    app.tasks = [{"id": 3, "title": "Clean room", "completed": False}]
+
+    app.tasks = [
+        {"id": 3, "title": "Clean room", "completed": False}
+    ]
+
     app.task_list.selection = (0,)
     app.messagebox.askyesno.return_value = False
+
     delete_task = Mock()
-    monkeypatch.setattr(TodoGUI.Todo, "delete_task", delete_task)
+    monkeypatch.setattr(
+        TodoGUI.Todo, "delete_task", delete_task
+    )
 
     app.delete_selected_task()
 
@@ -134,12 +171,20 @@ def test_delete_selected_task_requires_confirmation(monkeypatch):
 
 def test_delete_selected_task_deletes_after_confirmation(monkeypatch):
     app = make_app()
-    app.tasks = [{"id": 3, "title": "Clean room", "completed": False}]
+
+    app.tasks = [
+        {"id": 3, "title": "Clean room", "completed": False}
+    ]
+
     app.task_list.selection = (0,)
+
     refresh = Mock()
     app.refresh_tasks = refresh
+
     delete_task = Mock()
-    monkeypatch.setattr(TodoGUI.Todo, "delete_task", delete_task)
+    monkeypatch.setattr(
+        TodoGUI.Todo, "delete_task", delete_task
+    )
 
     app.delete_selected_task()
 

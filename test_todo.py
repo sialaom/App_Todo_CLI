@@ -1,12 +1,27 @@
 
 import pytest
 import Todo
-from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+
+from Todo import (
+    add_task,
+    view_tasks,
+    mark_complete,
+    delete_task,
+    load_tasks,
+    save_tasks,
+)
+
+from pathlib import Path
+import subprocess
+import sys
+
 
 @pytest.fixture(autouse=True)
 def isolated_tasks(tmp_path, monkeypatch):
-    # Les tests utilisent un fichier temporaire : vos vraies données sont intactes
-    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
+    # Utiliser un fichier temporaire pour protéger les vraies données
+    monkeypatch.setattr(
+        Todo, "TASKS_FILE", str(tmp_path / "tasks.json")
+    )
 
 
 def test_add_task():
@@ -68,17 +83,33 @@ def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
+
     tasks = load_tasks()
 
-    assert len(tasks) == 3          # makes sure that all tasks are added correctly
+    assert len(tasks) == 3
 
 
 def test_restore_from_backup():
     add_task("Task A")
-    add_task("Task B")          # la sauvegarde contient Task A
-    with open(Todo.TASKS_FILE, "w") as f:
+    add_task("Task B")
+
+    with open(Todo.TASKS_FILE, "w", encoding="utf-8") as f:
         f.write("{fichier abime")
+
     assert load_tasks()[0]["title"] == "Task A"
 
- 
 
+def test_cli_add_task_displays_another_task_message(tmp_path):
+    script = Path(__file__).with_name("Todo.py")
+
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        input="1\nggg\n5\n",
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+
+    assert "Task added: ggg" in result.stdout
+    assert "Vous pouvez ajouter une autre tâche." in result.stdout
