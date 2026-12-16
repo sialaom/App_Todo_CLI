@@ -79,6 +79,25 @@ def test_add_task_after_deleting_one():
     add_task("Task 3")
 
     delete_task(2)
+
+
+
+
+def test_invalid_choice_message(monkeypatch, capsys):
+    inputs = iter(["8", "5"])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    Todo.main()
+
+    output = capsys.readouterr().out
+
+    assert "Choix invalide : choisissez un nombre entre 1 et 5" in output
+    assert "Goodbye!" in output
+
+
+    # Ajouter une quatrième tâche
+
     add_task("Task 4")
 
     tasks = load_tasks()
@@ -87,6 +106,10 @@ def test_add_task_after_deleting_one():
     assert ids == [1, 3, 4]
     assert len(ids) == len(set(ids))
 
+
+
+
+    # Vérifier le nombre de tâches
 
 def test_duplicate_ids():
     Todo.add_task("Task A")
@@ -106,6 +129,7 @@ def test_multiple_tasks_from_imported_functions():
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
+
     assert len(tasks) == 3
 
 
