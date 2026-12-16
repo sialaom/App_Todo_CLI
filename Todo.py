@@ -1,4 +1,3 @@
-
 import json
 import os
 
@@ -97,7 +96,7 @@ def main():
         print("4. Delete task")
         print("5. Exit")
 
-        choice = input("Choose an option: ")
+        choice = input("Choose an option: ").strip()
 
         if choice == "1":
             title = input("Enter task title: ")
@@ -115,6 +114,7 @@ def main():
             delete_task(task_id)
 
         elif choice == "5":
+            print("Goodbye!")
             break
 
         else:
