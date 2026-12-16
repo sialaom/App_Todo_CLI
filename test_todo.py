@@ -1,4 +1,3 @@
-
 import pytest
 import Todo
 
@@ -14,6 +13,12 @@ from Todo import (
 from pathlib import Path
 import subprocess
 import sys
+import os
+import json
+
+from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_task
+
+TASKS_FILE = "tasks.json"
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +27,9 @@ def isolated_tasks(tmp_path, monkeypatch):
     monkeypatch.setattr(
         Todo, "TASKS_FILE", str(tmp_path / "tasks.json")
     )
+def clean_tasks(monkeypatch, tmp_path):
+    test_file = tmp_path / "test_tasks.json"
+    monkeypatch.setattr("Todo.TASKS_FILE", str(test_file)
 
 
 def test_add_task():
@@ -88,7 +96,11 @@ def test_multiple_tasks():
 
     assert len(tasks) == 3
 
-
+def test_add_task_after_deleting_one():
+    # Ajouter 3 tâches
+    add_task("Task 1")
+    add_task("Task 2")
+    add_task("Task 3")
 def test_restore_from_backup():
     add_task("Task A")
     add_task("Task B")
@@ -113,3 +125,41 @@ def test_cli_add_task_displays_another_task_message(tmp_path):
 
     assert "Task added: ggg" in result.stdout
     assert "Vous pouvez ajouter une autre tâche." in result.stdout
+    # Supprimer la deuxième tâche
+    delete_task(2)
+
+    # Ajouter une quatrième tâche
+    add_task("Task 4")
+
+    tasks = load_tasks()
+
+    # Vérifier le nombre de tâches
+    assert len(tasks) == 3
+
+    # Vérifier que les IDs sont uniques
+    ids = [task["id"] for task in tasks]
+    assert len(ids) == len(set(ids))
+
+    # Vérifier les IDs attendus
+    assert ids == [1, 3, 4]
+
+    # Vérifier les titres
+    assert [task["title"] for task in tasks] == [
+        "Task 1", "Task 3", "Task 4"
+    ]
+
+def test_completed_tasks_counter(app):
+    # Ajouter trois tâches
+    app.add_task()
+    app.add_task()
+    app.add_task()
+
+    # Marquer une tâche comme terminée
+    app.tasks[0]["completed"] = True
+    app.refresh_tasks()
+
+    # Vérifier le compteur
+    assert app.status_label.cget("text") == "1 Completed / 3 Total tasks"
+
+# Testing automatic GitHub Actions execution
+
