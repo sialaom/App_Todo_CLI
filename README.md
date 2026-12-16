@@ -58,6 +58,8 @@ python TodoGUI.py
 
 The desktop interface uses Tkinter, which is included with many Python installations. If Python reports that `tkinter` is missing, install or select a Python distribution that includes Tcl/Tk.
 
+The five numbered action buttons are visible when the GUI opens; click a number to run that action. Enter a task title before choosing **1**, or select a task before choosing **3** or **4**.
+
 ---
 
 ## 🧩 Features
@@ -68,7 +70,7 @@ The desktop interface uses Tkinter, which is included with many Python installat
 - 🗑️ Delete tasks by ID
 - 💾 Auto-saves to `tasks.json` (persistent across sessions)
 - ❌ Graceful error messages for invalid task IDs
-- 🖥️ Desktop interface to add, view, complete, and delete tasks
+- 🖥️ Desktop interface with visible numbered buttons for the five CLI actions
 
 ---
 

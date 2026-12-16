@@ -1,4 +1,5 @@
 
+
 name: Tests Multi-Platform
 
 on:
@@ -17,6 +18,9 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.13"]
 name: Python Automated Tests
+
+name: Tests Python
+
 
 on:
   push:
@@ -52,11 +56,5 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
 
-      - name: Install Tkinter and virtual display
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-tk xvfb
-
-      - name: Run automated tests
-        run: |
-          xvfb-run python -m pytest -v
+      - name: Lancer les tests
+        run: python -m pytest -v
