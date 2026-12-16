@@ -93,7 +93,7 @@ def delete_task(task_id):
 
 
 def main():
-    print("=== To-Do List CLI ===")
+    print("=== Gestion des taches ===")
     while True:
         print("\n1. Add task")
         print("2. View tasks")
@@ -131,3 +131,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    main()
+

@@ -7,11 +7,23 @@ from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, s
 TASKS_FILE = "tasks.json"
 
 
+"""@pytest.fixture(autouse=True)
+def clean_tasks():
+    if os.path.exists(TASKS_FILE):
+        os.remove(TASKS_FILE)
+    yield
+    if os.path.exists(TASKS_FILE):
+        os.remove(TASKS_FILE)"""
 @pytest.fixture(autouse=True)
 def clean_tasks(monkeypatch, tmp_path):
     test_file = tmp_path / "test_tasks.json"
     monkeypatch.setattr("Todo.TASKS_FILE", str(test_file))
 
+@pytest.fixture(autouse=True)
+def clean_tasks():
+    if os.path.exists(TASKS_FILE):
+        os.remove(TASKS_FILE)
+    yield
 
 def test_add_task():
     Todo.add_task("Buy groceries")
@@ -21,6 +33,20 @@ def test_add_task():
     assert tasks[0]["title"] == "Buy groceries"
     assert tasks[0]["completed"] is False
     assert tasks[0]["id"] == 1
+
+def test_add_task_after_deletion():
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+
+    delete_task(2)
+    add_task("Task D")
+
+    tasks = load_tasks()
+
+    assert len(tasks) == 3
+    assert [task["id"] for task in tasks] == [1, 3, 3]
+
 
 
 def test_view_tasks_empty(capsys):
