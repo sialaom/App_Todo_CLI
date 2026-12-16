@@ -5,6 +5,7 @@ class TodoApp:
     # Reference window size (scale = 1)
     BASE_WIDTH = 520
     BASE_HEIGHT = 440
+    WELCOME_MESSAGE = "Bienvenue dans To-Do List !"
 
     def __init__(self, root):
         import tkinter as tk
@@ -88,7 +89,14 @@ class TodoApp:
         root.bind("<Configure>", self._on_resize)
 
         self.refresh_tasks()
+        self.show_welcome_message()
         self.entry.focus_set()
+
+    def show_welcome_message(self):
+        """Display a welcome message in the status bar on startup."""
+        self.status_label.config(
+            text=f"{self.WELCOME_MESSAGE} ({len(self.tasks)} task(s))"
+        )
 
     def _on_resize(self, event):
         # <Configure> is also emitted by child widgets: ignore them
@@ -166,6 +174,7 @@ class TodoApp:
 def main():
     import tkinter as tk
 
+    print(TodoApp.WELCOME_MESSAGE)
     root = tk.Tk()
     TodoApp(root)
     root.mainloop()
