@@ -126,23 +126,23 @@ class TodoApp:
         self.refresh_tasks()
 
     def refresh_tasks(self):
-    self.tasks = Todo.load_tasks()
-    self.task_list.delete(0, self.tk.END)
+        self.tasks = Todo.load_tasks()
+        self.task_list.delete(0, self.tk.END)
 
-    for task in self.tasks:
-        status = "x" if task["completed"] else " "
-        self.task_list.insert(
+        for task in self.tasks:
+            status = "x" if task["completed"] else " "
+            self.task_list.insert(
             self.tk.END, f"{task['id']}. [{status}] {task['title']}"
-        )
+            )
 
     # Calculer le nombre de tâches terminées
-    completed_count = sum(1 for task in self.tasks if task["completed"])
+        completed_count = sum(1 for task in self.tasks if task["completed"])
 
     # Nombre total de tâches
-    total_count = len(self.tasks)
+        total_count = len(self.tasks)
 
-    self.status_label.config(
-        text=f"{completed_count} Completed / {total_count} Total tasks"
+        self.status_label.config(
+            text=f"{completed_count} Completed / {total_count} Total tasks"
     )
 
 
