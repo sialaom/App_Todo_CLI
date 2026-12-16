@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="12" time="0.094" timestamp="2026-12-15T14:22:50.793672+01:00" hostname="fafaaa-HP-Pavilion-Gaming-Laptop-15-ec1xxx"><testcase classname="test_todo" name="test_add_task" time="0.002"><failure message="AttributeError: module 'Todo' has no attribute 'Todo'">def test_add_task():
+&gt;       Todo.Todo.add_task("Buy groceries")
+        ^^^^^^^^^
+E       AttributeError: module 'Todo' has no attribute 'Todo'
+
+/home/fafaaa/Git_Repos/App_Todo_CLI/test_todo.py:15: AttributeError</failure></testcase><testcase classname="test_todo" name="test_view_tasks_empty" time="0.001" /><testcase classname="test_todo" name="test_view_tasks_with_tasks" time="0.001" /><testcase classname="test_todo" name="test_mark_complete" time="0.001" /><testcase classname="test_todo" name="test_mark_complete_invalid_id" time="0.001"><failure message="AttributeError: module 'Todo' has no attribute 'Todo'">capsys = &lt;_pytest.capture.CaptureFixture object at 0x75ad2adeb4d0&gt;
+
+    def test_mark_complete_invalid_id(capsys):
+&gt;       Todo.Todo.mark_complete(99)
+        ^^^^^^^^^
+E       AttributeError: module 'Todo' has no attribute 'Todo'
+
+/home/fafaaa/Git_Repos/App_Todo_CLI/test_todo.py:49: AttributeError</failure></testcase><testcase classname="test_todo" name="test_delete_task" time="0.001"><failure message="AttributeError: module 'Todo' has no attribute 'Todo'">def test_delete_task():
+&gt;       Todo.Todo.add_task("Clean room")
+        ^^^^^^^^^
+E       AttributeError: module 'Todo' has no attribute 'Todo'
+
+/home/fafaaa/Git_Repos/App_Todo_CLI/test_todo.py:57: AttributeError</failure></testcase><testcase classname="test_todo" name="test_delete_task_invalid_id" time="0.001"><failure message="AttributeError: module 'Todo' has no attribute 'Todo'">capsys = &lt;_pytest.capture.CaptureFixture object at 0x75ad2ac17490&gt;
+
+    def test_delete_task_invalid_id(capsys):
+&gt;       Todo.Todo.delete_task(99)
+        ^^^^^^^^^
+E       AttributeError: module 'Todo' has no attribute 'Todo'
+
+/home/fafaaa/Git_Repos/App_Todo_CLI/test_todo.py:66: AttributeError</failure></testcase><testcase classname="test_todo" name="test_multiple_tasks" time="0.001" /><testcase classname="test_todo" name="test_duplicate_ids" time="0.001" /><testcase classname="test_todo" name="test_restore_from_backup" time="0.001"><failure message="json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)">def test_restore_from_backup():
+        add_task("Task A")
+        add_task("Task B")          # la sauvegarde contient Task A
+        with open(Todo.TASKS_FILE, "w") as f:
+            f.write("{fichier abime")
+&gt;       assert load_tasks()[0]["title"] == "Task A"
+               ^^^^^^^^^^^^
+
+/home/fafaaa/Git_Repos/App_Todo_CLI/test_todo.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/home/fafaaa/Git_Repos/App_Todo_CLI/Todo.py:14: in load_tasks
+    return json.load(f)
+           ^^^^^^^^^^^^
+/usr/lib/python3.14/json/__init__.py:298: in load
+    return loads(fp.read(),
+/usr/lib/python3.14/json/__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;json.decoder.JSONDecoder object at 0x75ad2be54c20&gt;, s = '{fichier abime', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+&gt;           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+/usr/lib/python3.14/json/decoder.py:361: JSONDecodeError</failure></testcase><testcase classname="test_todo" name="test_task_id_not_reused_after_delete" time="0.001" /><testcase classname="test_todo" name="test_id_persists_after_restart" time="0.001" /></testsuite></testsuites>
