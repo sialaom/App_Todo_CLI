@@ -1,16 +1,35 @@
 import pytest
+import Todo
+
+from Todo import (
+    add_task,
+    view_tasks,
+    mark_complete,
+    delete_task,
+    load_tasks,
+    save_tasks,
+)
+
+from pathlib import Path
+import subprocess
+import sys
 import os
 import json
 
-from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_task
 
 TASKS_FILE = "tasks.json"
 
 
 @pytest.fixture(autouse=True)
+def isolated_tasks(tmp_path, monkeypatch):
+    # Utiliser un fichier temporaire pour protéger les vraies données
+    monkeypatch.setattr(
+        Todo, "TASKS_FILE", str(tmp_path / "tasks.json")
+    )
 def clean_tasks(monkeypatch, tmp_path):
     test_file = tmp_path / "test_tasks.json"
-    monkeypatch.setattr("Todo.TASKS_FILE", str(test_file))
+    monkeypatch.setattr("Todo.TASKS_FILE", str(test_file)
 
 
 def test_add_task():
@@ -72,6 +91,7 @@ def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
+
     tasks = load_tasks()
 
     assert len(tasks) == 3
@@ -81,7 +101,30 @@ def test_add_task_after_deleting_one():
     add_task("Task 1")
     add_task("Task 2")
     add_task("Task 3")
+def test_restore_from_backup():
+    add_task("Task A")
+    add_task("Task B")
 
+    with open(Todo.TASKS_FILE, "w", encoding="utf-8") as f:
+        f.write("{fichier abime")
+
+    assert load_tasks()[0]["title"] == "Task A"
+
+
+def test_cli_add_task_displays_another_task_message(tmp_path):
+    script = Path(__file__).with_name("Todo.py")
+
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        input="1\nggg\n5\n",
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+
+    assert "Task added: ggg" in result.stdout
+    assert "Vous pouvez ajouter une autre tâche." in result.stdout
     # Supprimer la deuxième tâche
     delete_task(2)
 
@@ -119,4 +162,4 @@ def test_completed_tasks_counter(app):
     assert app.status_label.cget("text") == "1 Completed / 3 Total tasks"
 
 # Testing automatic GitHub Actions execution
- 
+
