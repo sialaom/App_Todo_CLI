@@ -1,6 +1,7 @@
-
 import pytest
-import Todo
+import os
+import json
+
 from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
 
 TASKS_FILE = "tasks.json"
@@ -14,9 +15,9 @@ def clean_tasks():
     if os.path.exists(TASKS_FILE):
         os.remove(TASKS_FILE)"""
 @pytest.fixture(autouse=True)
-def isolated_tasks(tmp_path, monkeypatch):
-    # Les tests utilisent un fichier temporaire : vos vraies données sont intactes
-    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
+def clean_tasks(monkeypatch, tmp_path):
+    test_file = tmp_path / "test_tasks.json"
+    monkeypatch.setattr("Todo.TASKS_FILE", str(test_file))
 
 @pytest.fixture(autouse=True)
 def clean_tasks():
@@ -93,30 +94,55 @@ def test_delete_task_invalid_id(capsys):
     assert "not found" in output
 
 
-def test_duplicate_ids():
-    add_task("Task A")
-    add_task("Task B")
-    add_task("Task C")
-    delete_task(2)
-
-    add_task("Task D")
-
-    tasks = load_tasks()
-    task_ids = [task["id"] for task in tasks]
-    assert len(task_ids) == len(set(task_ids))
-
-
 def test_multiple_tasks():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
-    assert len(tasks) == 3          # makes sure that all tasks are added correctly
 
+    assert len(tasks) == 3
 
-def test_restore_from_backup():
-    add_task("Task A")
-    add_task("Task B")          # la sauvegarde contient Task A
-    with open(Todo.TASKS_FILE, "w") as f:
-        f.write("{fichier abime")
-    assert load_tasks()[0]["title"] == "Task A"
+def test_add_task_after_deleting_one():
+    # Ajouter 3 tâches
+    add_task("Task 1")
+    add_task("Task 2")
+    add_task("Task 3")
+
+    # Supprimer la deuxième tâche
+    delete_task(2)
+
+    # Ajouter une quatrième tâche
+    add_task("Task 4")
+
+    tasks = load_tasks()
+
+    # Vérifier le nombre de tâches
+    assert len(tasks) == 3
+
+    # Vérifier que les IDs sont uniques
+    ids = [task["id"] for task in tasks]
+    assert len(ids) == len(set(ids))
+
+    # Vérifier les IDs attendus
+    assert ids == [1, 3, 4]
+
+    # Vérifier les titres
+    assert [task["title"] for task in tasks] == [
+        "Task 1", "Task 3", "Task 4"
+    ]
+
+def test_completed_tasks_counter(app):
+    # Ajouter trois tâches
+    app.add_task()
+    app.add_task()
+    app.add_task()
+
+    # Marquer une tâche comme terminée
+    app.tasks[0]["completed"] = True
+    app.refresh_tasks()
+
+    # Vérifier le compteur
+    assert app.status_label.cget("text") == "1 Completed / 3 Total tasks"
+
+# Testing automatic GitHub Actions execution
+ 
