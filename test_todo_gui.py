@@ -5,7 +5,7 @@ import TodoGUI
 
 
 class FakeEntry:
-    def __init__(self, value=""): a
+    def __init__(self, value=""): 
         self.value = value
         self.focused = False
 
