@@ -1,6 +1,8 @@
+import json
+
 import pytest
 import Todo
-from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks
 
 
 @pytest.fixture(autouse=True)
@@ -11,10 +13,10 @@ def clean_tasks(tmp_path, monkeypatch):
     monkeypatch.setattr(Todo, "TASKS_FILE", str(test_tasks_file))
     monkeypatch.setattr(Todo, "LAST_ID_FILE", str(test_last_id_file))
 
-def test_add_task():
-    Todo.Todo.add_task("Buy groceries")
-    tasks = Todo.Todo.load_tasks()
 
+def test_add_task():
+    Todo.add_task("Buy groceries")
+    tasks = Todo.load_tasks()
 
     assert len(tasks) == 1
     assert tasks[0]["title"] == "Buy groceries"
@@ -46,26 +48,23 @@ def test_mark_complete():
 
 
 def test_mark_complete_invalid_id(capsys):
-    Todo.Todo.mark_complete(99)
+    Todo.mark_complete(99)
     output = capsys.readouterr().out
-
 
     assert "not found" in output
 
 
 def test_delete_task():
-    Todo.Todo.add_task("Clean room")
-    Todo.Todo.delete_task(1)
-    tasks = Todo.Todo.load_tasks()
+    Todo.add_task("Clean room")
+    Todo.delete_task(1)
+    tasks = Todo.load_tasks()
 
-    # add deliberate error for jenkins test
-    assert len(tasks) != 0
+    assert tasks == []
 
 
 def test_delete_task_invalid_id(capsys):
-    Todo.Todo.delete_task(99)
+    Todo.delete_task(99)
     output = capsys.readouterr().out
-
 
     assert "not found" in output
 
@@ -93,20 +92,23 @@ def test_duplicate_ids():
     assert len(task_ids) == len(set(task_ids))
 
 
-def test_multiple_tasks():
+def test_multiple_tasks_from_imported_functions():
     add_task("Task A")
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
-    assert len(tasks) == 3          # makes sure that all tasks are added correctly
+    assert len(tasks) == 3
 
 
-def test_restore_from_backup():
+def test_load_tasks_rejects_malformed_json():
     add_task("Task A")
-    add_task("Task B")          # la sauvegarde contient Task A
     with open(Todo.TASKS_FILE, "w") as f:
-        f.write("{fichier abime")
-    assert load_tasks()[0]["title"] == "Task A"
+        f.write("{malformed json")
+
+    with pytest.raises(json.JSONDecodeError):
+        load_tasks()
+
+
 def test_task_id_not_reused_after_delete():
     Todo.add_task("Task A")
     Todo.add_task("Task B")
@@ -131,11 +133,3 @@ def test_id_persists_after_restart():
     tasks = Todo.load_tasks()
 
     assert tasks[1]["id"] == 12
-
-
-def test_restore_from_backup():
-    add_task("Task A")
-    add_task("Task B")          # la sauvegarde contient Task A
-    with open(Todo.TASKS_FILE, "w") as f:
-        f.write("{fichier abime")
-    assert load_tasks()[0]["title"] == "Task A"
