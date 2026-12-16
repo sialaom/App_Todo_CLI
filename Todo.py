@@ -45,10 +45,7 @@ def save_tasks(tasks):
 def add_task(title):
     tasks = load_tasks()
 
-    if len(tasks) == 0:
-        new_id = 1
-    else:
-        new_id = max(task["id"] for task in tasks) + 1
+    new_id = max((task["id"] for task in tasks), default=0) + 1
 
     task = {
         "id": new_id,
