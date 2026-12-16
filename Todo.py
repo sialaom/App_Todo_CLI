@@ -117,14 +117,14 @@ def main():
                 task_id = int(input("Enter task ID to mark complete: "))
                 mark_complete(task_id)
             except ValueError:
-                print("Please enter a valid number.")
+                print("Veuillez saisir un numéro valide.")
         elif choice == "4":
             view_tasks()
             try:
                 task_id = int(input("Enter task ID to delete: "))
                 delete_task(task_id)
             except ValueError:
-                print("Please enter a valid number.")
+                print("Veuillez saisir un numéro valide.")
         elif choice == "5":
             print("Goodbye!")
             break
