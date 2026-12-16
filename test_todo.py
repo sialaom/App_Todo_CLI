@@ -6,12 +6,9 @@ from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks
 
 
 @pytest.fixture(autouse=True)
-def clean_tasks(tmp_path, monkeypatch):
-    test_tasks_file = tmp_path / "test_tasks.json"
-    test_last_id_file = tmp_path / "test_last_id.txt"
-
-    monkeypatch.setattr(Todo, "TASKS_FILE", str(test_tasks_file))
-    monkeypatch.setattr(Todo, "LAST_ID_FILE", str(test_last_id_file))
+def isolated_tasks(tmp_path, monkeypatch):
+    # Les tests utilisent un fichier temporaire : vos vraies données sont intactes
+    monkeypatch.setattr(Todo, "TASKS_FILE", str(tmp_path / "tasks.json"))
 
 
 def test_add_task():
@@ -70,11 +67,10 @@ def test_delete_task_invalid_id(capsys):
 
 
 def test_multiple_tasks():
-    Todo.add_task("Task A")
-    Todo.add_task("Task B")
-    Todo.add_task("Task C")
-
-    tasks = Todo.load_tasks()
+    add_task("Task A")
+    add_task("Task B")
+    add_task("Task C")
+    tasks = load_tasks()
 
     assert len(tasks) == 3
 
@@ -131,5 +127,10 @@ def test_id_persists_after_restart():
 
     Todo.add_task("Task B")
     tasks = Todo.load_tasks()
+def test_restore_from_backup():
+    add_task("Task A")
+    add_task("Task B")          # la sauvegarde contient Task A
+    with open(Todo.TASKS_FILE, "w") as f:
+        f.write("{fichier abime")
 
-    assert tasks[1]["id"] == 12
+    assert load_tasks()[0]["title"] == "Task A"

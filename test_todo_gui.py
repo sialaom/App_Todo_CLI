@@ -1,7 +1,25 @@
+from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import TodoGUI
+
+
+def test_cli_runs_when_executed_directly():
+    script = Path(__file__).with_name("Todo.py")
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        input="5\n",
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+
+    assert "=== To-Do List CLI ===" in result.stdout
+    assert "Goodbye!" in result.stdout
 
 
 class FakeEntry:
@@ -192,3 +210,14 @@ def test_delete_selected_task_deletes_after_confirmation(monkeypatch):
 
     delete_task.assert_called_once_with(3)
     refresh.assert_called_once_with()
+
+
+def test_show_welcome_message_updates_status_label():
+    app = make_app()
+    app.tasks = [{"id": 1, "title": "Test", "completed": False}]
+
+    app.show_welcome_message()
+
+    app.status_label.config.assert_called_once_with(
+        text=f"{TodoGUI.TodoApp.WELCOME_MESSAGE} (1 task(s))"
+    )
