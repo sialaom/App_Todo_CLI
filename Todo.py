@@ -129,7 +129,7 @@ def main():
             print("Goodbye!")
             break
         else:
-            print("Invalid choice. Try again.")
+            print("Choix invalide : choisissez un nombre entre 1 et 5")
 
 
 if __name__ == "__main__":
