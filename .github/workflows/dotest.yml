@@ -54,7 +54,7 @@ jobs:
         run: pip install pyinstaller
 
       - name: Build application
-        run: pyinstaller --onefile --name TodoApp TodoApp.py
+        run: pyinstaller --onefile --windowed --name TodoApp TodoGUI.py
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
