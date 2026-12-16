@@ -1,7 +1,7 @@
-
 import pytest
 import Todo
-from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
+from Todo import add_task, load_tasks
+
 
 @pytest.fixture(autouse=True)
 def isolated_tasks(tmp_path, monkeypatch):
@@ -70,7 +70,7 @@ def test_multiple_tasks():
     add_task("Task C")
     tasks = load_tasks()
 
-    assert len(tasks) == 3          # makes sure that all tasks are added correctly
+    assert len(tasks) == 3
 
 
 def test_restore_from_backup():
@@ -78,7 +78,5 @@ def test_restore_from_backup():
     add_task("Task B")          # la sauvegarde contient Task A
     with open(Todo.TASKS_FILE, "w") as f:
         f.write("{fichier abime")
+
     assert load_tasks()[0]["title"] == "Task A"
-
- 
-

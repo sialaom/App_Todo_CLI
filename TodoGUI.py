@@ -165,9 +165,11 @@ class TodoApp:
 
 def main():
     import tkinter as tk
+    from tkinter import messagebox
 
     root = tk.Tk()
     TodoApp(root)
+    messagebox.showinfo("Bienvenue", "Bienvenue dans votre To-Do List !", parent=root)
     root.mainloop()
 
 
