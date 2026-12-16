@@ -14,49 +14,57 @@ def clean_tasks(monkeypatch, tmp_path):
 
 
 def test_add_task():
-    add_task("Buy groceries")
-    tasks = load_tasks()
+    Todo.add_task("Buy groceries")
+    tasks = Todo.load_tasks()
+
     assert len(tasks) == 1
     assert tasks[0]["title"] == "Buy groceries"
-    assert tasks[0]["completed"] == False
+    assert tasks[0]["completed"] is False
+    assert tasks[0]["id"] == 1
 
 
 def test_view_tasks_empty(capsys):
-    view_tasks()
+    Todo.view_tasks()
     output = capsys.readouterr().out
+
     assert "No tasks found." in output
 
 
 def test_view_tasks_with_tasks(capsys):
-    add_task("Do laundry")
-    view_tasks()
+    Todo.add_task("Do laundry")
+    Todo.view_tasks()
     output = capsys.readouterr().out
+
     assert "Do laundry" in output
 
 
 def test_mark_complete():
-    add_task("Read book")
-    mark_complete(1)
-    tasks = load_tasks()
-    assert tasks[0]["completed"] == True
+    Todo.add_task("Read book")
+    Todo.mark_complete(1)
+    tasks = Todo.load_tasks()
+
+    assert tasks[0]["completed"] is True
 
 
 def test_mark_complete_invalid_id(capsys):
-    mark_complete(99)
+    Todo.mark_complete(99)
     output = capsys.readouterr().out
+
     assert "not found" in output
 
 
 def test_delete_task():
-    add_task("Clean room")
-    delete_task(1)
-    tasks = load_tasks()
+    Todo.add_task("Clean room")
+    Todo.delete_task(1)
+    tasks = Todo.load_tasks()
+
     assert len(tasks) == 0
 
 
 def test_delete_task_invalid_id(capsys):
-    delete_task(99)
+    Todo.delete_task(99)
     output = capsys.readouterr().out
+
     assert "not found" in output
 
 
@@ -65,6 +73,7 @@ def test_multiple_tasks():
     add_task("Task B")
     add_task("Task C")
     tasks = load_tasks()
+
     assert len(tasks) == 3
 
 def test_add_task_after_deleting_one():
