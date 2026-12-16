@@ -1,7 +1,6 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from flask import app
 
 import TodoGUI
 
