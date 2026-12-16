@@ -18,7 +18,7 @@ def test_cli_runs_when_executed_directly():
         check=True,
     )
 
-    assert "=== To-Do List CLI ===" in result.stdout
+    assert "=== Gestion des taches ===" in result.stdout
     assert "Goodbye!" in result.stdout
 
 
