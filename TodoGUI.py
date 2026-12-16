@@ -2,6 +2,10 @@ import Todo
 
 
 class TodoApp:
+    BASE_WIDTH = 520
+    BASE_HEIGHT = 440
+    WELCOME_MESSAGE = "Bienvenue dans votre To-Do List !"
+
     ACTIONS = (
         "1. Add task",
         "2. View tasks",
@@ -151,6 +155,11 @@ class TodoApp:
             )
 
         self.status_label.config(text=f"{len(self.tasks)} task(s)")
+
+    def show_welcome_message(self):
+        self.status_label.config(
+            text=f"{self.WELCOME_MESSAGE} ({len(self.tasks)} task(s))"
+        )
 
     def run_action(self, choice):
         if choice == 1:
