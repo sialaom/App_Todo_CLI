@@ -36,6 +36,10 @@ class TodoApp:
             side=tk.LEFT, padx=(8, 0)
         )
 
+        #ajouter le nombre de tâches 
+        self.count_label = ttk.Label(frame, anchor=tk.W)
+        self.count_label.pack(fill=tk.X, pady=(0, 4))
+
         list_frame = ttk.Frame(frame)
         list_frame.pack(fill=tk.BOTH, expand=True)
 
@@ -76,7 +80,7 @@ class TodoApp:
                 self.tk.END, f"{task['id']}. [{status}] {task['title']}"
             )
 
-        self.status_label.config(text=f"{len(self.tasks)} task(s)")
+        self.count_label.config(text=f"Nombre de tâches : {len(self.tasks)}")
 
     def add_task(self):
         title = self.entry.get().strip()
