@@ -96,5 +96,18 @@ def test_add_task_after_deleting_one():
         "Task 1", "Task 3", "Task 4"
     ]
 
+def test_completed_tasks_counter(app):
+    # Ajouter trois tâches
+    app.add_task()
+    app.add_task()
+    app.add_task()
+
+    # Marquer une tâche comme terminée
+    app.tasks[0]["completed"] = True
+    app.refresh_tasks()
+
+    # Vérifier le compteur
+    assert app.status_label.cget("text") == "1 Completed / 3 Total tasks"
+
 # Testing automatic GitHub Actions execution
  
