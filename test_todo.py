@@ -1,4 +1,3 @@
-
 import pytest
 import Todo
 from Todo import add_task, view_tasks, mark_complete, delete_task, load_tasks, save_tasks
@@ -32,6 +31,19 @@ def test_view_tasks_with_tasks(capsys):
     output = capsys.readouterr().out
 
     assert "Do laundry" in output
+
+
+def test_view_tasks_shows_remaining_count(capsys):
+    add_task("Task A")
+    add_task("Task B")
+    mark_complete(1)
+    capsys.readouterr()
+
+    view_tasks()
+    output = capsys.readouterr().out
+
+    assert "Remaining tasks: 1" in output
+    assert output.index("Task B") < output.index("Remaining tasks")
 
 
 def test_mark_complete():
@@ -79,6 +91,3 @@ def test_restore_from_backup():
     with open(Todo.TASKS_FILE, "w") as f:
         f.write("{fichier abime")
     assert load_tasks()[0]["title"] == "Task A"
-
- 
-

@@ -71,6 +71,8 @@ def view_tasks():
     for task in tasks:
         status = "[x]" if task["completed"] else "[ ]"
         print(f"{task['id']}. {status} {task['title']}")
+    remaining = sum(1 for task in tasks if not task["completed"])
+    print(f"\nRemaining tasks: {remaining}")
     print()
 
 

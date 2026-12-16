@@ -115,7 +115,7 @@ def test_refresh_tasks_displays_saved_tasks(monkeypatch):
     app.refresh_tasks()
 
     assert app.task_list.items == ["2. [x] Call Sam"]
-    app.status_label.config.assert_called_once_with(text="1 task(s)")
+    app.status_label.config.assert_called_once_with(text="1 task(s), 0 remaining")
 
 
 def test_delete_selected_task_requires_confirmation(monkeypatch):

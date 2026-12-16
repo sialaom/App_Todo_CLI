@@ -116,7 +116,10 @@ class TodoApp:
                 self.tk.END, f"{task['id']}. [{status}] {task['title']}"
             )
 
-        self.status_label.config(text=f"{len(self.tasks)} task(s)")
+        remaining = sum(1 for task in self.tasks if not task["completed"])
+        self.status_label.config(
+            text=f"{len(self.tasks)} task(s), {remaining} remaining"
+        )
 
     def add_task(self):
         title = self.entry.get().strip()
