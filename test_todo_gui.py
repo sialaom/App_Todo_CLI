@@ -36,6 +36,7 @@ class FakeListbox:
 
 def make_app():
     app = TodoGUI.TodoApp.__new__(TodoGUI.TodoApp)
+    app.root = SimpleNamespace(destroy=Mock())
     app.tk = SimpleNamespace(END="end")
     app.entry = FakeEntry()
     app.task_list = FakeListbox()
@@ -45,6 +46,70 @@ def make_app():
     )
     app.tasks = []
     return app
+
+
+def test_numbered_menu_offers_all_cli_actions():
+    assert TodoGUI.TodoApp.ACTIONS == (
+        "1. Add task",
+        "2. View tasks",
+        "3. Mark task as complete",
+        "4. Delete task",
+        "5. Exit",
+    )
+
+
+def test_numbered_choice_1_adds_task():
+    app = make_app()
+    app.add_task = Mock()
+
+    app.run_action(1)
+
+    app.add_task.assert_called_once_with()
+
+
+def test_numbered_choice_2_views_tasks():
+    app = make_app()
+    app.refresh_tasks = Mock()
+
+    app.run_action(2)
+
+    app.refresh_tasks.assert_called_once_with()
+
+
+def test_numbered_choice_3_marks_selected_task_complete():
+    app = make_app()
+    app.complete_selected_task = Mock()
+
+    app.run_action(3)
+
+    app.complete_selected_task.assert_called_once_with()
+
+
+def test_numbered_choice_4_deletes_selected_task():
+    app = make_app()
+    app.delete_selected_task = Mock()
+
+    app.run_action(4)
+
+    app.delete_selected_task.assert_called_once_with()
+
+
+def test_numbered_choice_5_exits_application():
+    app = make_app()
+
+    app.run_action(5)
+
+    app.root.destroy.assert_called_once_with()
+
+
+def test_invalid_numbered_choice_shows_warning():
+    app = make_app()
+
+    app.run_action(0)
+
+    app.messagebox.showwarning.assert_called_once_with(
+        "Invalid choice", "Choose an action numbered 1 to 5."
+    )
 
 
 def test_add_task_uses_existing_task_functions(monkeypatch):
