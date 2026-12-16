@@ -24,7 +24,7 @@ class TodoApp:
         self.tasks = []
 
         root.title("To-Do List")
-        root.geometry("520x440")
+        root.geometry(f"{self.BASE_WIDTH}x{self.BASE_HEIGHT}")
         root.minsize(400, 320)
 
         frame = ttk.Frame(root, padding=16)
@@ -56,16 +56,6 @@ class TodoApp:
         self.entry = ttk.Entry(entry_frame)
         self.entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.entry.bind("<Return>", lambda event: self.run_action(1))
-        entry_frame.grid(row=1, column=0, sticky=tk.EW, pady=(0, 10))
-        entry_frame.columnconfigure(0, weight=1)
-        entry_frame.pack(fill=tk.X, pady=(0, 10))
-
-        self.entry = ttk.Entry(entry_frame)
-        self.entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
-        self.entry.bind("<Return>", lambda event: self.add_task())
-        ttk.Button(entry_frame, text="Add task", command=self.add_task).pack(
-            side=tk.LEFT, padx=(8, 0)
-        )
 
         list_frame = ttk.Frame(frame)
         list_frame.pack(fill=tk.BOTH, expand=True)
@@ -80,41 +70,9 @@ class TodoApp:
 
         self.status_label = ttk.Label(frame, anchor=tk.W)
         self.status_label.pack(fill=tk.X, pady=(8, 0))
-        button_frame = ttk.Frame(frame)
-        button_frame.pack(fill=tk.X, pady=(10, 0))
-        ttk.Button(
-            button_frame,
-            text="Mark complete",
-            command=self.complete_selected_task,
-        ).pack(side=tk.LEFT)
-        ttk.Button(
-            button_frame,
-            text="Delete",
-            command=self.delete_selected_task,
-        ).pack(side=tk.LEFT, padx=(8, 0))
-
-        self.status_label = tk.Label(
-            frame,
-            anchor=tk.W,
-            fg="red",
-            font=("TkDefaultFont", 10, "bold")
-        )
-        self.status_label.pack(fill=tk.X, pady=(8, 0))
 
         self.refresh_tasks()
         self.entry.focus_set()
-
-    def refresh_tasks(self):
-        self.tasks = Todo.load_tasks()
-        self.task_list.delete(0, self.tk.END)
-
-        for task in self.tasks:
-            status = "x" if task["completed"] else " "
-            self.task_list.insert(
-                self.tk.END, f"{task['id']}. [{status}] {task['title']}"
-            )
-
-        self.status_label.config(text=f"{len(self.tasks)} Total tasks")
 
     def show_welcome_message(self):
         self.status_label.config(
@@ -184,24 +142,19 @@ class TodoApp:
         self.refresh_tasks()
 
     def refresh_tasks(self):
-        self.tasks = Todo.load_tasks()
+        self.tasks = sorted(Todo.load_tasks(), key=lambda task: task["completed"])
         self.task_list.delete(0, self.tk.END)
 
         for task in self.tasks:
             status = "x" if task["completed"] else " "
             self.task_list.insert(
-            self.tk.END, f"{task['id']}. [{status}] {task['title']}"
+                self.tk.END, f"{task['id']}. [{status}] {task['title']}"
             )
 
-    # Calculer le nombre de tâches terminées
         completed_count = sum(1 for task in self.tasks if task["completed"])
-
-    # Nombre total de tâches
-        total_count = len(self.tasks)
-
         self.status_label.config(
-            text=f"{completed_count} Completed / {total_count} Total tasks"
-    )
+            text=f"{completed_count} Completed / {len(self.tasks)} Total tasks"
+        )
 
 
 def main():

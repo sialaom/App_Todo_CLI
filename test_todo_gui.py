@@ -180,7 +180,25 @@ def test_refresh_tasks_displays_saved_tasks(monkeypatch):
     app.refresh_tasks()
 
     assert app.task_list.items == ["2. [x] Call Sam"]
-    app.status_label.config.assert_called_once_with(text="1 task(s)")
+    app.status_label.config.assert_called_once_with(
+        text="1 Completed / 1 Total tasks"
+    )
+
+
+def test_refresh_tasks_displays_completed_and_total_counts(monkeypatch):
+    tasks = [
+        {"id": 1, "title": "Call Sam", "completed": False},
+        {"id": 2, "title": "Read a book", "completed": True},
+        {"id": 3, "title": "Clean room", "completed": False},
+    ]
+    monkeypatch.setattr(TodoGUI.Todo, "load_tasks", lambda: tasks)
+    app = make_app()
+
+    app.refresh_tasks()
+
+    app.status_label.config.assert_called_once_with(
+        text="1 Completed / 3 Total tasks"
+    )
 
 
 def test_delete_selected_task_requires_confirmation(monkeypatch):
