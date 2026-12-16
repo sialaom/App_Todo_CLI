@@ -1,0 +1,23 @@
+name: CD
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install pytest pyinstaller
+      - run: python -m pytest -v
+      - run: pyinstaller --onefile --windowed --name TodoApp TodoGUI.py
+      - run: gh release create "${{ github.ref_name }}" dist/TodoApp.exe --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

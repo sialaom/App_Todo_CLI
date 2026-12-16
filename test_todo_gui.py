@@ -1,7 +1,25 @@
+from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import TodoGUI
+
+
+def test_cli_runs_when_executed_directly():
+    script = Path(__file__).with_name("Todo.py")
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        input="5\n",
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+
+    assert "=== To-Do List CLI ===" in result.stdout
+    assert "Goodbye!" in result.stdout
 
 
 class FakeEntry:
