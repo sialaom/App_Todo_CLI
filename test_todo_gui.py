@@ -145,3 +145,14 @@ def test_delete_selected_task_deletes_after_confirmation(monkeypatch):
 
     delete_task.assert_called_once_with(3)
     refresh.assert_called_once_with()
+
+
+def test_show_welcome_message_updates_status_label():
+    app = make_app()
+    app.tasks = [{"id": 1, "title": "Test", "completed": False}]
+
+    app.show_welcome_message()
+
+    app.status_label.config.assert_called_once_with(
+        text=f"{TodoGUI.TodoApp.WELCOME_MESSAGE} (1 task(s))"
+    )

@@ -45,10 +45,7 @@ def save_tasks(tasks):
 def add_task(title):
     tasks = load_tasks()
 
-    if len(tasks) == 0:
-        new_id = 1
-    else:
-        new_id = max(task["id"] for task in tasks) + 1
+    new_id = max((task["id"] for task in tasks), default=0) + 1
 
     task = {
         "id": new_id,
@@ -117,14 +114,14 @@ def main():
                 task_id = int(input("Enter task ID to mark complete: "))
                 mark_complete(task_id)
             except ValueError:
-                print("Please enter a valid number.")
+                print("Veuillez saisir un numéro valide.")
         elif choice == "4":
             view_tasks()
             try:
                 task_id = int(input("Enter task ID to delete: "))
                 delete_task(task_id)
             except ValueError:
-                print("Please enter a valid number.")
+                print("Veuillez saisir un numéro valide.")
         elif choice == "5":
             print("Goodbye!")
             break
