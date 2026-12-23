@@ -1,0 +1,1 @@
+just checking whether git will still ask for login credentials
